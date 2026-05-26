@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📐 Les Triangles — CI & C2</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:#F8F9FF;color:#222;padding:12px}
+.app{max-width:700px;margin:0 auto}
+.hero{text-align:center;padding:20px 12px 14px;background:linear-gradient(135deg,#FFF9EC,#EFF9FF);border-radius:18px;border:2.5px solid #FFD166;margin-bottom:18px}
+.hero h1{font-size:26px;font-weight:800;color:#E63946;margin-bottom:6px}
+.hero p{font-size:15px;color:#555;font-weight:600}
+.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.tab{flex:1;min-width:130px;padding:10px 8px;border-radius:12px;border:2.5px solid #ddd;background:#fff;font-family:'Nunito',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;color:#555;text-align:center}
+.tab.active{color:#fff;transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,0.15)}
+.tab.t1.active{background:#E63946;border-color:#E63946}
+.tab.t2.active{background:#4361EE;border-color:#4361EE}
+.tab.t3.active{background:#06D6A0;border-color:#06D6A0}
+.tab.t4.active{background:#F4A261;border-color:#F4A261}
+.tab.t5.active{background:#7209B7;border-color:#7209B7}
+.tab:hover:not(.active){background:#f0f0f0;border-color:#aaa}
+.section{display:none}
+.section.active{display:block;animation:fadein .3s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card{background:#fff;border-radius:16px;border:2px solid #eee;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.card-title{font-size:17px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.badge{display:inline-block;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:700}
+.def-box{border-radius:12px;padding:14px;font-size:15px;font-weight:600;color:#333;margin-bottom:14px;line-height:1.7}
+.def-box.red{background:#FFE8EA;border:2px solid #E63946}
+.def-box.blue{background:#E8F0FF;border:2px solid #4361EE}
+.def-box.green{background:#E0FFF7;border:2px solid #06D6A0}
+.def-box.orange{background:#FFF3E0;border:2px solid #F4A261}
+.def-box span{font-weight:800}
+.def-box .red{color:#E63946}.def-box .blue{color:#4361EE}.def-box .green{color:#06D6A0}.def-box .orange{color:#F4A261}
+.svg-wrap{display:flex;justify-content:center;margin:12px 0}
+.prop-list{list-style:none;padding:0;margin:12px 0}
+.prop-list li{padding:8px 12px;font-size:14px;font-weight:600;border-radius:10px;margin-bottom:6px;display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.prop-list li::before{content:'✅';font-size:15px;flex-shrink:0;margin-top:1px}
+.exo-box{background:#F0F4FF;border:2px solid #B8CCFF;border-radius:14px;padding:16px;margin-bottom:12px}
+.exo-box p{font-size:14px;font-weight:600;color:#333;margin-bottom:12px;line-height:1.8}
+.show-btn{background:#4361EE;color:#fff;border:none;border-radius:10px;padding:9px 20px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s}
+.show-btn:hover{background:#3251D4;transform:scale(1.03)}
+.correction{display:none;margin-top:12px;padding:14px;background:#EDFFF4;border:2px solid #52B788;border-radius:12px;font-size:14px;font-weight:600;line-height:2;color:#1B4332}
+.correction.show{display:block;animation:fadein .3s ease}
+.correction .correct{color:#2D6A4F;font-weight:800}
+.input-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.input-row input{width:80px;padding:7px 8px;border:2.5px solid #B8CCFF;border-radius:10px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:700;text-align:center;outline:none}
+.input-row input:focus{border-color:#4361EE}
+.input-row label{font-size:14px;font-weight:600;color:#333}
+.check-btn{background:#06D6A0;color:#fff;border:none;border-radius:10px;padding:9px 18px;font-family:'Nunito',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .2s}
+.check-btn:hover{background:#05B286}
+.feedback{font-size:14px;font-weight:700;margin-top:10px;padding:8px 14px;border-radius:10px;display:none}
+.feedback.ok{background:#EDFFF4;color:#2D6A4F;border:1.5px solid #52B788;display:block}
+.feedback.ko{background:#FFF0F0;color:#9B2226;border:1.5px solid #E63946;display:block}
+.exo-title{font-size:16px;font-weight:800;color:#333;margin:16px 0 10px;display:flex;align-items:center;gap:8px}
+.recap{background:linear-gradient(135deg,#F0FFF4,#EFF9FF);border:2px solid #52B788;border-radius:16px;padding:16px;margin-bottom:14px}
+.recap table{width:100%;border-collapse:collapse;font-size:14px}
+.recap th{background:#2D6A4F;color:#fff;padding:9px 12px;text-align:left;font-weight:700}
+.recap td{padding:9px 12px;border-bottom:1.5px solid #B7E4C7;color:#1B4332;font-weight:600}
+.recap tr:nth-child(even) td{background:#D8F3DC}
+.tip{background:#FFF9EC;border:2px dashed #FFD166;border-radius:12px;padding:12px;font-size:14px;font-weight:600;color:#555;margin-top:12px}
+.tip::before{content:'💡 ';font-size:15px}
+.formula{background:#FFF3E0;border:2px solid #F4A261;border-radius:12px;padding:14px;font-size:14px;font-weight:600;line-height:2.2;margin-bottom:10px}
+.banner{text-align:center;padding:16px;background:linear-gradient(135deg,#FFF9EC,#EFF9FF);border-radius:16px;border:2px dashed #FFD166;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<div class="hero">
+  <h1>📐 Les Triangles — CI & C2</h1>
+  <p>Apprenons ensemble les figures géométriques pas à pas !</p>
+</div>
+
+<div class="tabs">
+  <button class="tab t1 active" onclick="showTab('quelconque',this)">🔺 Quelconque</button>
+  <button class="tab t2" onclick="showTab('equilateral',this)">🔵 Équilatéral</button>
+  <button class="tab t3" onclick="showTab('rectangle',this)">📏 Rectangle</button>
+  <button class="tab t4" onclick="showTab('perimetre',this)">📐 Périmètre</button>
+  <button class="tab t5" onclick="showTab('exercices',this)">✏️ Exercices</button>
+</div>
+
+<!-- ===== TRIANGLE QUELCONQUE ===== -->
+<div id="tab-quelconque" class="section active">
+  <div class="card">
+    <div class="card-title">🔺 Le Triangle Quelconque <span class="badge" style="background:#FFE8EA;color:#E63946">Leçon</span></div>
+    <div class="def-box red">
+      Un triangle quelconque est un triangle dont <span class="red">les trois côtés ne sont pas égaux</span>.<br>
+      Chaque côté a une longueur <span class="red">différente</span>.
+    </div>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 360 210" width="340" height="200">
+        <polygon points="90,185 270,185 175,30" fill="#FFE8EA" stroke="#E63946" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="175" cy="30" r="7" fill="#E63946"/>
+        <circle cx="90" cy="185" r="7" fill="#E63946"/>
+        <circle cx="270" cy="185" r="7" fill="#E63946"/>
+        <text x="175" y="18" text-anchor="middle" font-family="Nunito" font-size="17" font-weight="800" fill="#333">A</text>
+        <text x="72" y="192" text-anchor="middle" font-family="Nunito" font-size="17" font-weight="800" fill="#333">B</text>
+        <text x="288" y="192" text-anchor="middle" font-family="Nunito" font-size="17" font-weight="800" fill="#333">C</text>
+        <text x="118" y="122" text-anchor="middle" font-family="Nunito" font-size="13" font-weight="700" fill="#C1121F" transform="rotate(-62,118,122)">AB = 9 cm</text>
+        <text x="228" y="120" text-anchor="middle" font-family="Nunito" font-size="13" font-weight="700" fill="#C1121F" transform="rotate(60,228,120)">AC = 5 cm</text>
+        <text x="180" y="202" text-anchor="middle" font-family="Nunito" font-size="13" font-weight="700" fill="#C1121F">BC = 6 cm</text>
+      </svg>
+    </div>
+    <ul class="prop-list">
+      <li style="background:#FFE8EA">Il a <strong>3 côtés</strong> de longueurs <strong>différentes</strong></li>
+      <li style="background:#FFE8EA">Il a <strong>3 sommets</strong> (angles) nommés A, B et C</li>
+      <li style="background:#FFE8EA">Exemple du cahier : AB = 9 cm, BC = 6 cm, AC = 5 cm</li>
+      <li style="background:#FFE8EA">Aucun côté n'est égal à un autre côté</li>
+    </ul>
+    <div class="tip">Pour reconnaître un triangle quelconque, mesure les 3 côtés. S'ils sont tous différents, c'est un triangle quelconque !</div>
+  </div>
+  <div class="card">
+    <div class="card-title">🎯 Mini-exercice</div>
+    <div class="exo-box">
+      <p>Un triangle a les côtés suivants :<br>
+      AB = 5 cm, BC = 8 cm, AC = 3 cm<br>
+      <strong>Est-ce un triangle quelconque ? Explique pourquoi.</strong></p>
+      <button class="show-btn" onclick="toggleCorr('cqq1',this)">👁 Voir la réponse</button>
+      <div class="correction" id="cqq1">
+        <span class="correct">✅ Oui, c'est un triangle quelconque !</span><br>
+        Parce que les trois côtés ont des longueurs <strong>différentes</strong> :<br>
+        AB = 5 cm ≠ BC = 8 cm ≠ AC = 3 cm<br>
+        🔑 Aucun côté n'est égal à un autre.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TRIANGLE EQUILATÉRAL ===== -->
+<div id="tab-equilateral" class="section">
+  <div class="card">
+    <div class="card-title">🔵 Le Triangle Équilatéral <span class="badge" style="background:#E8F0FF;color:#4361EE">Leçon</span></div>
+    <div class="def-box blue">
+      Un triangle équilatéral est un triangle dont <span class="blue">les trois côtés sont égaux</span>.<br>
+      Tous les côtés ont la <span class="blue">même longueur</span> !<br>
+      Le mot "équilatéral" vient de : <span class="blue">équi = égal</span> et <span class="blue">latéral = côté</span>.
+    </div>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 320 215" width="310" height="210">
+        <polygon points="160,22 42,190 278,190" fill="#E8F0FF" stroke="#4361EE" stroke-width="3" stroke-linejoin="round"/>
+        <!-- Traits d'égalité côté AB -->
+        <line x1="95" y1="110" x2="101" y2="100" stroke="#4361EE" stroke-width="2.5"/>
+        <line x1="106" y1="116" x2="112" y2="106" stroke="#4361EE" stroke-width="2.5"/>
+        <!-- Traits d'égalité côté AC -->
+        <line x1="208" y1="106" x2="202" y2="116" stroke="#4361EE" stroke-width="2.5"/>
+        <line x1="219" y1="112" x2="213" y2="122" stroke="#4361EE" stroke-width="2.5"/>
+        <!-- Traits d'égalité côté BC -->
+        <line x1="153" y1="192" x2="153" y2="180" stroke="#4361EE" stroke-width="2.5"/>
+        <line x1="167" y1="192" x2="167" y2="180" stroke="#4361EE" stroke-width="2.5"/>
+        <!-- Points -->
+        <circle cx="160" cy="22" r="7" fill="#4361EE"/>
+        <circle cx="42" cy="190" r="7" fill="#4361EE"/>
+        <circle cx="278" cy="190" r="7" fill="#4361EE"/>
+        <text x="160" y="11" text-anchor="middle" font-family="Nunito" font-size="17" font-weight="800" fill="#333">A</text>
+        <text x="24" y="198" text-anchor="middle" font-family="Nunito" font-size="17" font-weight="800" fill="#333">B</text>
+        <text x="295" y="198" text-anchor="middle" font-family="Nunito" font-size="17" font-weight="800" fill="#333">C</text>
+        <text x="88" y="120" text-anchor="middle" font-family="Nunito" font-size="13" font-weight="700" fill="#3251D4" transform="rotate(-60,88,120)">AB = 4 cm</text>
+        <text x="232" y="120" text-anchor="middle" font-family="Nunito" font-size="13" font-weight="700" fill="#3251D4" transform="rotate(60,232,120)">AC = 4 cm</text>
+        <text x="160" y="208" text-anchor="middle" font-family="Nunito" font-size="13" font-weight="700" fill="#3251D4">BC = 4 cm</text>
+      </svg>
+    </div>
+    <ul class="prop-list">
+      <li style="background:#E8F0FF">Il a <strong>3 côtés égaux</strong> : AB = BC = CA</li>
+      <li style="background:#E8F0FF">Il a <strong>3 sommets</strong> : A, B et C</li>
+      <li style="background:#E8F0FF">Exemple du cahier : AB = BC = CA = 4 cm</li>
+      <li style="background:#E8F0FF">Les petits traits (=) sur chaque côté montrent qu'ils sont égaux</li>
+    </ul>
+    <div class="tip">Astuce : ÉQUILATÉRAL = ÉGAL + CÔTÉS. Triangle à côtés égaux ! Si tu vois 3 côtés pareils, c'est un triangle équilatéral.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">🎯 Mini-exercice</div>
+    <div class="exo-box">
+      <p>Un triangle a les côtés : AB = 6 cm, BC = 6 cm, CA = 6 cm.<br><strong>Quel type de triangle est-ce ? Explique.</strong></p>
+      <button class="show-btn" onclick="toggleCorr('ceq1',this)">👁 Voir la réponse</button>
+      <div class="correction" id="ceq1">
+        <span class="correct">✅ C'est un triangle équilatéral !</span><br>
+        Parce que les trois côtés sont <strong>égaux</strong> :<br>
+        AB = BC = CA = 6 cm<br>
+        🌟 Tous les côtés ont la même longueur.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TRIANGLE RECTANGLE ===== -->
+<div id="tab-rectangle" class="section">
+  <div class="card">
+    <div class="card-title">📏 Le Triangle Rectangle <span class="badge" style="background:#E0FFF7;color:#028F6E">Leçon</span></div>
+    <div class="def-box green">
+      Un triangle rectangle est un triangle qui possède <span class="green">un angle droit</span>.<br>
+      L'angle droit mesure <span class="green">90°</span>.<br>
+      Le côté le plus long s'appelle <span class="green">l'hypoténuse</span>.
+    </div>
+    <div class="svg-wrap">
+      <svg viewBox="0 0 340 215" width="330" height="210">
+        <!-- Triangle rectangle -->
+        <polygon points="55,190 55,25 275,190" fill="#E0FFF7" stroke="#06D6A0" stroke-width="3" stroke-linejoin="round"/>
+        <!-- Carré angle droit -->
+        <rect x="55" y="168" width="22" height="22" fill="none" stroke="#028F6E" stroke-width="2.5"/>
+        <!-- Points -->
+        <circle cx="55" cy="25" r="7" fill="#06D6A0"/>
+        <circle cx="55" cy="190" r="7" fill="#06D6A0"/>
+        <circle cx="275" cy="190" r="7" fill="#06D6A0"/>
+        <!-- Noms sommets -->
+        <text x="36" y="20" text-anchor="middle" font-family="Nunito" font-size="17" font-weight="800" fill="#333">A</text>
+        <text x="36" y="200" text-anchor="middle" font-family="Nunito" font-size="17" font-weight="800" fill="#333">B</text>
+        <text x="293" y="200" text-anchor="middle" font-family="Nunito" font-size="17" font-weight="800" fill="#333">C</text>
+        <!-- Hypoténuse -->
+        <text x="188" y="86" text-anchor="middle" font-family="Nunito" font-size="13" font-weight="800" fill="#E63946" transform="rotate(50,188,86)">Hypoténuse (AC)</text>
+        <!-- Côtés -->
+        <text x="26" y="112" text-anchor="middle" font-family="Nunito" font-size="12" font-weight="700" fill="#06D6A0">AB</text>
+        <text x="167" y="207" text-anchor="middle" font-family="Nunito" font-size="12" font-weight="700" fill="#06D6A0">BC</text>
+        <!-- 90° label -->
+        <text x="96" y="180" font-family="Nunito" font-size="13" font-weight="700" fill="#028F6E">90°</text>
+      </svg>
+    </div>
+    <ul class="prop-list">
+      <li style="background:#E0FFF7">Il possède <strong>un angle droit (90°)</strong> en B</li>
+      <li style="background:#E0FFF7">L'<strong>hypoténuse</strong> est le côté le plus long (ici AC)</li>
+      <li style="background:#E0FFF7">Les deux autres côtés (AB et BC) sont les <strong>côtés de l'angle droit</strong></li>
+      <li style="background:#E0FFF7">Le petit carré ⬜ dans l'angle montre que c'est 90°</li>
+    </ul>
+    <div class="tip">L'hypoténuse est TOUJOURS le côté opposé à l'angle droit. C'est le plus grand des 3 côtés !</div>
+  </div>
+  <div class="card">
+    <div class="card-title">🎯 Mini-exercice</div>
+    <div class="exo-box">
+      <p>Dans un triangle ABC, l'angle en B est droit (90°).<br>
+      Les côtés mesurent : AB = 3 cm, BC = 4 cm, AC = 5 cm.<br>
+      <strong>1.</strong> Quel est le type de ce triangle ?<br>
+      <strong>2.</strong> Quel est le côté le plus long ? Comment s'appelle-t-il ?</p>
+      <button class="show-btn" onclick="toggleCorr('crect1',this)">👁 Voir la réponse</button>
+      <div class="correction" id="crect1">
+        <span class="correct">✅ Réponses :</span><br>
+        <strong>1.</strong> C'est un <strong>triangle rectangle</strong> car l'angle en B est égal à 90°.<br>
+        <strong>2.</strong> Le côté le plus long est <strong>AC = 5 cm</strong>.<br>
+        Il s'appelle <strong>l'hypoténuse</strong>.<br>
+        💡 L'hypoténuse est toujours le côté en face de l'angle droit.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PÉRIMÈTRE ===== -->
+<div id="tab-perimetre" class="section">
+  <div class="card">
+    <div class="card-title">📐 Le Périmètre et le Demi-Périmètre <span class="badge" style="background:#FFF3E0;color:#E0761F">Leçon</span></div>
+    <div class="def-box orange">
+      Le <span class="orange">périmètre (P)</span> d'un triangle = la somme de ses trois côtés.<br>
+      <strong>P = AB + BC + CA</strong><br><br>
+      Le <span class="orange">demi-périmètre (dp)</span> = le périmètre divisé par 2.<br>
+      <strong>dp = P ÷ 2</strong>
+    </div>
+
+    <div class="formula">
+      <strong>📌 Exemple 1 — Triangle équilatéral (AB = BC = CA = 6 cm)</strong><br>
+      P = AB + BC + CA = 6 + 6 + 6 = <span style="color:#E63946;font-size:17px;font-weight:800">18 cm</span><br>
+      dp = P ÷ 2 = 18 ÷ 2 = <span style="color:#4361EE;font-size:17px;font-weight:800">9 cm</span>
+    </div>
+    <div class="formula">
+      <strong>📌 Exemple 2 — Triangle quelconque (AB=9 cm, BC=6 cm, CA=5 cm)</strong><br>
+      P = AB + BC + CA = 9 + 6 + 5 = <span style="color:#E63946;font-size:17px;font-weight:800">20 cm</span><br>
+      dp = P ÷ 2 = 20 ÷ 2 = <span style="color:#4361EE;font-size:17px;font-weight:800">10 cm</span>
+    </div>
+    <div class="tip">Le périmètre, c'est comme faire le tour du triangle avec une ficelle ! Tu additionnes tous les côtés.</div>
+  </div>
+  <div class="card">
+    <div class="card-title">🎯 Calcule toi-même !</div>
+    <div class="exo-box">
+      <p>Un triangle ABC a : AB = 4 cm, BC = 7 cm, CA = 5 cm.<br>
+      Calcule le périmètre et le demi-périmètre.</p>
+      <div class="input-row">
+        <label>Périmètre P =</label>
+        <input type="number" id="peri-in" placeholder="??" min="0"/>
+        <label>cm</label>
+        <button class="check-btn" onclick="checkPeri()">Vérifier ✓</button>
+      </div>
+      <div class="feedback" id="peri-fb"></div>
+      <div class="input-row" style="margin-top:10px">
+        <label>Demi-périmètre dp =</label>
+        <input type="number" id="dperi-in" placeholder="??" min="0"/>
+        <label>cm</label>
+        <button class="check-btn" onclick="checkDPeri()">Vérifier ✓</button>
+      </div>
+      <div class="feedback" id="dperi-fb"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EXERCICES ===== -->
+<div id="tab-exercices" class="section">
+  <div class="recap">
+    <div class="card-title" style="margin-bottom:12px">📋 Tableau récapitulatif</div>
+    <table>
+      <tr><th>Type de triangle</th><th>Caractéristique principale</th><th>Exemple</th></tr>
+      <tr><td>🔺 Quelconque</td><td>3 côtés DIFFÉRENTS</td><td>3 cm, 5 cm, 7 cm</td></tr>
+      <tr><td>🔵 Équilatéral</td><td>3 côtés ÉGAUX</td><td>4 cm, 4 cm, 4 cm</td></tr>
+      <tr><td>📏 Rectangle</td><td>1 angle droit (90°)</td><td>3 cm, 4 cm, 5 cm</td></tr>
+    </table>
+  </div>
+
+  <div class="exo-title">✏️ Exercice 1 — Reconnais le type de triangle</div>
+  <div class="exo-box">
+    <p>Regarde les mesures et écris quel type de triangle c'est :<br><br>
+    <strong>a)</strong> AB = 5 cm, BC = 5 cm, CA = 5 cm → …………………<br>
+    <strong>b)</strong> AB = 8 cm, BC = 3 cm, CA = 6 cm → …………………<br>
+    <strong>c)</strong> Un triangle avec un angle de 90° en B → …………………<br>
+    <strong>d)</strong> AB = 7 cm, BC = 7 cm, CA = 7 cm → …………………</p>
+    <button class="show-btn" onclick="toggleCorr('cex1',this)">👁 Voir la correction</button>
+    <div class="correction" id="cex1">
+      <span class="correct">✅ Corrections :</span><br>
+      <strong>a)</strong> AB = BC = CA = 5 cm → Triangle <strong>ÉQUILATÉRAL</strong> (3 côtés égaux)<br>
+      <strong>b)</strong> AB ≠ BC ≠ CA → Triangle <strong>QUELCONQUE</strong> (3 côtés différents)<br>
+      <strong>c)</strong> Angle de 90° en B → Triangle <strong>RECTANGLE</strong><br>
+      <strong>d)</strong> AB = BC = CA = 7 cm → Triangle <strong>ÉQUILATÉRAL</strong>
+    </div>
+  </div>
+
+  <div class="exo-title">✏️ Exercice 2 — Calcule le périmètre</div>
+  <div class="exo-box">
+    <p><strong>a)</strong> Triangle équilatéral : AB = BC = CA = 8 cm<br>
+    Calcule le périmètre P = …… et le demi-périmètre dp = ……<br><br>
+    <strong>b)</strong> Triangle quelconque : AB = 9 cm, BC = 6 cm, CA = 5 cm<br>
+    Calcule le périmètre P = …… et le demi-périmètre dp = ……<br><br>
+    <strong>c)</strong> Triangle rectangle : AB = 6 cm, BC = 8 cm, AC = 10 cm<br>
+    Calcule le périmètre P = …… et le demi-périmètre dp = ……</p>
+    <button class="show-btn" onclick="toggleCorr('cex2',this)">👁 Voir la correction</button>
+    <div class="correction" id="cex2">
+      <span class="correct">✅ Corrections :</span><br>
+      <strong>a)</strong> P = 8 + 8 + 8 = <strong>24 cm</strong> &nbsp;|&nbsp; dp = 24 ÷ 2 = <strong>12 cm</strong><br>
+      <strong>b)</strong> P = 9 + 6 + 5 = <strong>20 cm</strong> &nbsp;|&nbsp; dp = 20 ÷ 2 = <strong>10 cm</strong><br>
+      <strong>c)</strong> P = 6 + 8 + 10 = <strong>24 cm</strong> &nbsp;|&nbsp; dp = 24 ÷ 2 = <strong>12 cm</strong>
+    </div>
+  </div>
+
+  <div class="exo-title">✏️ Exercice 3 — Vrai ou Faux ?</div>
+  <div class="exo-box">
+    <p>Réponds VRAI (V) ou FAUX (F) :<br><br>
+    <strong>a)</strong> Un triangle équilatéral a 3 côtés différents. → ………<br>
+    <strong>b)</strong> L'hypoténuse est le côté le plus long du triangle rectangle. → ………<br>
+    <strong>c)</strong> Un triangle quelconque a 3 côtés égaux. → ………<br>
+    <strong>d)</strong> L'angle droit mesure 90°. → ………<br>
+    <strong>e)</strong> Dans un triangle équilatéral, AB = BC = CA. → ………</p>
+    <button class="show-btn" onclick="toggleCorr('cex3',this)">👁 Voir la correction</button>
+    <div class="correction" id="cex3">
+      <span class="correct">✅ Corrections :</span><br>
+      <strong>a)</strong> ❌ FAUX — Un triangle équilatéral a 3 côtés <strong>ÉGAUX</strong>.<br>
+      <strong>b)</strong> ✅ VRAI — L'hypoténuse est bien le côté le plus long.<br>
+      <strong>c)</strong> ❌ FAUX — Un triangle quelconque a 3 côtés <strong>DIFFÉRENTS</strong>.<br>
+      <strong>d)</strong> ✅ VRAI — L'angle droit mesure exactement 90°.<br>
+      <strong>e)</strong> ✅ VRAI — Dans un triangle équilatéral, les 3 côtés sont égaux.
+    </div>
+  </div>
+
+  <div class="exo-title">✏️ Exercice 4 — Problème (niveau C2)</div>
+  <div class="exo-box">
+    <p>Kofi veut faire le tour d'un terrain en forme de triangle rectangle.<br>
+    Les côtés mesurent : AB = 12 m, BC = 9 m, AC = 15 m.<br><br>
+    <strong>1.</strong> Quel côté est l'hypoténuse ? Pourquoi ?<br>
+    <strong>2.</strong> Quel est le périmètre du terrain ?<br>
+    <strong>3.</strong> Quel est le demi-périmètre ?<br>
+    <strong>4.</strong> Si Kofi court 2 fois autour du terrain, combien fait-il de mètres en tout ?</p>
+    <button class="show-btn" onclick="toggleCorr('cex4',this)">👁 Voir la correction</button>
+    <div class="correction" id="cex4">
+      <span class="correct">✅ Corrections :</span><br>
+      <strong>1.</strong> L'hypoténuse est <strong>AC = 15 m</strong> car c'est le côté le plus long et il est opposé à l'angle droit.<br>
+      <strong>2.</strong> P = AB + BC + AC = 12 + 9 + 15 = <strong>36 m</strong><br>
+      <strong>3.</strong> dp = P ÷ 2 = 36 ÷ 2 = <strong>18 m</strong><br>
+      <strong>4.</strong> 2 tours = 2 × 36 = <strong>72 m</strong><br>
+      🌟 Kofi parcourt 72 mètres en tout !
+    </div>
+  </div>
+
+  <div class="exo-title">✏️ Exercice 5 — Complète le tableau</div>
+  <div class="exo-box">
+    <p>Complète le tableau suivant :</p>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;font-weight:600;margin-bottom:12px">
+      <tr style="background:#4361EE;color:#fff"><td style="padding:8px 10px">Triangle</td><td style="padding:8px 10px">AB</td><td style="padding:8px 10px">BC</td><td style="padding:8px 10px">CA</td><td style="padding:8px 10px">P</td><td style="padding:8px 10px">dp</td></tr>
+      <tr style="background:#F0F4FF"><td style="padding:7px 10px">Équilatéral</td><td style="padding:7px 10px">5 cm</td><td style="padding:7px 10px">5 cm</td><td style="padding:7px 10px">5 cm</td><td style="padding:7px 10px;color:#999">…</td><td style="padding:7px 10px;color:#999">…</td></tr>
+      <tr><td style="padding:7px 10px">Quelconque</td><td style="padding:7px 10px">4 cm</td><td style="padding:7px 10px">6 cm</td><td style="padding:7px 10px">2 cm</td><td style="padding:7px 10px;color:#999">…</td><td style="padding:7px 10px;color:#999">…</td></tr>
+      <tr style="background:#F0F4FF"><td style="padding:7px 10px">Rectangle</td><td style="padding:7px 10px">3 cm</td><td style="padding:7px 10px">4 cm</td><td style="padding:7px 10px">5 cm</td><td style="padding:7px 10px;color:#999">…</td><td style="padding:7px 10px;color:#999">…</td></tr>
+    </table>
+    <button class="show-btn" onclick="toggleCorr('cex5',this)">👁 Voir la correction</button>
+    <div class="correction" id="cex5">
+      <span class="correct">✅ Corrections :</span><br>
+      <strong>Équilatéral :</strong> P = 5+5+5 = <strong>15 cm</strong> &nbsp;|&nbsp; dp = 15÷2 = <strong>7,5 cm</strong><br>
+      <strong>Quelconque :</strong> P = 4+6+2 = <strong>12 cm</strong> &nbsp;|&nbsp; dp = 12÷2 = <strong>6 cm</strong><br>
+      <strong>Rectangle :</strong> P = 3+4+5 = <strong>12 cm</strong> &nbsp;|&nbsp; dp = 12÷2 = <strong>6 cm</strong>
+    </div>
+  </div>
+
+  <div class="banner">
+    <div style="font-size:30px;margin-bottom:8px">🌟 🏆 🎉</div>
+    <div style="font-size:16px;font-weight:800;color:#333">Bravo ! Tu connais maintenant les 3 types de triangles !</div>
+    <div style="font-size:14px;color:#666;margin-top:6px;font-weight:600">Continue à t'entraîner chaque jour pour bien maîtriser la géométrie.</div>
+  </div>
+</div>
+
+</div><!-- end app -->
+
+<script>
+function showTab(name, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+function toggleCorr(id, btn) {
+  const el = document.getElementById(id);
+  el.classList.toggle('show');
+  btn.textContent = el.classList.contains('show') ? '🙈 Masquer' : '👁 Voir la réponse';
+}
+function checkPeri() {
+  const v = parseFloat(document.getElementById('peri-in').value);
+  const fb = document.getElementById('peri-fb');
+  if (v === 16) {
+    fb.textContent = '✅ Bravo ! P = 4 + 7 + 5 = 16 cm. Excellent !';
+    fb.className = 'feedback ok';
+  } else if (!isNaN(v) && v > 0) {
+    fb.textContent = '❌ Pas tout à fait. Additionne bien : 4 + 7 + 5 = ?';
+    fb.className = 'feedback ko';
+  }
+}
+function checkDPeri() {
+  const v = parseFloat(document.getElementById('dperi-in').value);
+  const fb = document.getElementById('dperi-fb');
+  if (v === 8) {
+    fb.textContent = '✅ Parfait ! dp = 16 ÷ 2 = 8 cm. Très bien !';
+    fb.className = 'feedback ok';
+  } else if (!isNaN(v) && v > 0) {
+    fb.textContent = '❌ Essaie encore. Le périmètre est 16 cm. Donc dp = 16 ÷ 2 = ?';
+    fb.className = 'feedback ko';
+  }
+}
+</script>
+</body>
+</html>
